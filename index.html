@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RS 薪酬文案生成器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+
+        .lang-switch {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .lang-btn:hover { background: rgba(255,255,255,0.2); }
+        .lang-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+            font-weight: bold;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .panel-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .panel-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+        }
+
+        .role-select {
+            display: flex;
+            gap: 10px;
+        }
+        .role-option {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .role-option:hover { border-color: #b8b8b8; }
+        .role-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+        }
+        .role-option .role-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .role-option .role-rate {
+            font-size: 13px;
+            color: #667eea;
+        }
+
+        .calc-result {
+            background: linear-gradient(135deg, #667eea08, #764ba208);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 1px dashed #667eea40;
+        }
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+        .calc-row.total {
+            border-top: 2px solid #667eea30;
+            margin-top: 8px;
+            padding-top: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .preview-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .preview-box {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #eee;
+            line-height: 1.8;
+            font-size: 15px;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .copy-btn {
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        .copy-btn:active { transform: translateY(0); }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-60px);
+            background: #333;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 25px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.4s;
+            z-index: 1000;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            .form-row { flex-direction: column; }
+            .form-group { min-width: 100%; }
+            .role-select { flex-direction: column; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>RS 薪酬文案生成器</h1>
+            <p>自动计算薪资，一键生成多语言文案</p>
+        </div>
+
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="zh">中文文案</button>
+            <button class="lang-btn" data-lang="ms">马来文案</button>
+            <button class="lang-btn" data-lang="en">英文文案</button>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">设置参数</div>
+
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>选择角色</label>
+                <div class="role-select">
+                    <div class="role-option selected" data-role="praktikum" data-rate="4">
+                        <div class="role-name">Rakan Kongsi Praktikum</div>
+                        <div class="role-rate">RM 4 / 人</div>
+                    </div>
+                    <div class="role-option" data-role="junior" data-rate="5">
+                        <div class="role-name">Rakan Kongsi Junior</div>
+                        <div class="role-rate">RM 5 / 人</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>业绩月份</label>
+                    <select id="monthSelect">
+                        <option value="1">1月</option>
+                        <option value="2">2月</option>
+                        <option value="3">3月</option>
+                        <option value="4">4月</option>
+                        <option value="5" selected>5月</option>
+                        <option value="6">6月</option>
+                        <option value="7">7月</option>
+                        <option value="8">8月</option>
+                        <option value="9">9月</option>
+                        <option value="10">10月</option>
+                        <option value="11">11月</option>
+                        <option value="12">12月</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>新增成员人数</label>
+                    <input type="number" id="membersInput" value="63" min="0" placeholder="输入人数">
+                </div>
+            </div>
+
+            <div class="calc-result">
+                <div class="calc-row">
+                    <span>单价</span>
+                    <span id="rateDisplay">RM 4 / 人</span>
+                </div>
+                <div class="calc-row">
+                    <span>人数</span>
+                    <span id="membersDisplay">63 人</span>
+                </div>
+                <div class="calc-row total">
+                    <span>应发薪资</span>
+                    <span id="totalDisplay">RM 252</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-panel">
+            <div class="panel-title">文案预览</div>
+            <div class="preview-box" id="previewBox"></div>
+            <button class="copy-btn" onclick="copyText()">复制文案</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">已复制到剪贴板！</div>
+
+    <script>
+        const translations = {
+            zh: {
+                months: ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
+                nextMonths: ["2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月","1月"],
+                generateText: (role, rate, members, month, nextMonth, total) => {
+                    const roleName = role === 'praktikum' ? 'Rakan Kongsi Praktikum' : 'Rakan Kongsi Junior';
+                    return `🎉 恭喜优秀的 ${roleName}！
+
+在${month}的征程中，您作为团队的领头羊，用行动诠释了陪伴与成长。感谢您毫无保留的付出与管理热情，您的每一份坚持，都在引领着更多伙伴走向卓越。
+
+✅ 【${month}薪酬明细】
+奖励机制：团队每新增一位成员，享 RM ${rate} 奖励。
+应发薪资：💰 RM ${total}
+📅 到账提醒：薪资将于 ${nextMonth}15日 自动结算至您的 RS 账户，请届时留意查收。
+
+🚀 每一份努力都值得被高调犒劳。RS 因为有您这样的中流砥柱而倍感骄傲！愿您在接下来的日子里，继续带领团队伙伴们乘风破浪，收入翻倍，携手走向更高的荣誉巅峰！🏆`;
+                }
+            },
+            ms: {
+                months: ["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember"],
+                nextMonths: ["Februari","Mac","April","Mei","Jun","Julai","Ogos","September","Oktober","November","Disember","Januari"],
+                generateText: (role, rate, members, month, nextMonth, total) => {
+                    const roleName = role === 'praktikum' ? 'Rakan Kongsi Praktikum' : 'Rakan Kongsi Junior';
+                    return `🎉 Tahniah ${roleName} yang cemerlang!
+
+Dalam perjalanan bulan ${month}, anda sebagai ketua pasukan, telah menafsirkan pengiringan dan pertumbuhan melalui tindakan. Terima kasih atas dedikasi dan semangat pengurusan anda yang tidak berbelah bahagi, setiap keteguhan anda telah membimbing lebih banyak rakan ke arah kecemerlangan.
+
+✅ 【Butiran Gaji ${month}】
+Mekanisme Ganjaran: Setiap ahli baharu dalam pasukan, ganjaran RM ${rate}.
+Jumlah Gaji: 💰 RM ${total}
+📅 Peringatan: Gaji akan diselesaikan secara automatik ke akaun RS anda pada 15 ${nextMonth}. Sila semak ketika itu.
+
+🚀 Setiap usaha layak dihargai dengan megah. RS bangga mempunyai tonggak seperti anda! Semoga anda terus mengetuai rakan pasukan mengharungi ombak, pendapatan berganda, dan menuju puncak kehormatan yang lebih tinggi bersama! 🏆`;
+                }
+            },
+            en: {
+                months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+                nextMonths: ["February","March","April","May","June","July","August","September","October","November","December","January"],
+                generateText: (role, rate, members, month, nextMonth, total) => {
+                    const roleName = role === 'praktikum' ? 'Rakan Kongsi Praktikum' : 'Rakan Kongsi Junior';
+                    return `🎉 Congratulations to the outstanding ${roleName}!
+
+In the journey of ${month}, as the leader of the team, you have embodied companionship and growth through your actions. Thank you for your wholehearted dedication and management passion—every persistence of yours is guiding more partners toward excellence.
+
+✅ 【${month} Salary Details】
+Reward Mechanism: RM ${rate} reward for every new member added to the team.
+Total Salary: 💰 RM ${total}
+📅 Payment Reminder: Salary will be automatically settled to your RS account on the 15th of ${nextMonth}. Please check accordingly.
+
+🚀 Every effort deserves to be celebrated. RS is proud to have a pillar like you! May you continue to lead your team partners to ride the waves, double your income, and walk hand in hand toward higher peaks of honor! 🏆`;
+                }
+            }
+        };
+
+        let currentLang = 'zh';
+        let currentRole = 'praktikum';
+        let currentRate = 4;
+
+        function updateCalculation() {
+            const t = translations[currentLang];
+            const members = parseInt(document.getElementById('membersInput').value) || 0;
+            const monthIdx = parseInt(document.getElementById('monthSelect').value) - 1;
+            const month = t.months[monthIdx];
+            const nextMonth = t.nextMonths[monthIdx];
+            const total = members * currentRate;
+
+            document.getElementById('rateDisplay').textContent = `RM ${currentRate} / 人`;
+            document.getElementById('membersDisplay').textContent = `${members} 人`;
+            document.getElementById('totalDisplay').textContent = `RM ${total}`;
+
+            const text = t.generateText(currentRole, currentRate, members, month, nextMonth, total);
+            document.getElementById('previewBox').textContent = text;
+        }
+
+        function copyText() {
+            const text = document.getElementById('previewBox').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+
+        // Language switch
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLang = btn.getAttribute('data-lang');
+                updateCalculation();
+            });
+        });
+
+        // Role selection
+        document.querySelectorAll('.role-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                currentRole = opt.getAttribute('data-role');
+                currentRate = parseInt(opt.getAttribute('data-rate'));
+                updateCalculation();
+            });
+        });
+
+        // Input changes
+        document.getElementById('membersInput').addEventListener('input', updateCalculation);
+        document.getElementById('monthSelect').addEventListener('change', updateCalculation);
+
+        // Initialize
+        updateCalculation();
+    </script>
+</body>
+</html>
