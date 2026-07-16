@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RS 薪酬文案生成器</title>
+    <title>RS 薪酬文案生成器 · 新费率</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -223,7 +223,7 @@
     <div class="container">
         <div class="header">
             <h1>RS 薪酬文案生成器</h1>
-            <p>自动计算薪资，一键生成多语言文案</p>
+            <p>自动计算薪资，一键生成多语言文案 · 费率已更新</p>
         </div>
 
         <div class="lang-switch">
@@ -238,13 +238,13 @@
             <div class="form-group" style="margin-bottom: 15px;">
                 <label>选择角色</label>
                 <div class="role-select">
-                    <div class="role-option selected" data-role="praktikum" data-rate="4">
+                    <div class="role-option selected" data-role="praktikum" data-rate="6">
                         <div class="role-name">Rakan Kongsi Praktikum</div>
-                        <div class="role-rate">RM 4 / 人</div>
+                        <div class="role-rate">RM 6 / 人</div>
                     </div>
-                    <div class="role-option" data-role="junior" data-rate="5">
+                    <div class="role-option" data-role="junior" data-rate="7">
                         <div class="role-name">Rakan Kongsi Junior</div>
-                        <div class="role-rate">RM 5 / 人</div>
+                        <div class="role-rate">RM 7 / 人</div>
                     </div>
                 </div>
             </div>
@@ -276,7 +276,7 @@
             <div class="calc-result">
                 <div class="calc-row">
                     <span>单价</span>
-                    <span id="rateDisplay">RM 4 / 人</span>
+                    <span id="rateDisplay">RM 6 / 人</span>
                 </div>
                 <div class="calc-row">
                     <span>人数</span>
@@ -284,7 +284,7 @@
                 </div>
                 <div class="calc-row total">
                     <span>应发薪资</span>
-                    <span id="totalDisplay">RM 252</span>
+                    <span id="totalDisplay">RM 378</span>
                 </div>
             </div>
         </div>
@@ -299,6 +299,7 @@
     <div class="toast" id="toast">已复制到剪贴板！</div>
 
     <script>
+        // ----- 费率已更新为 RM6 / RM7 -----
         const translations = {
             zh: {
                 months: ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
@@ -355,7 +356,7 @@ Total Salary: 💰 RM ${total}
 
         let currentLang = 'zh';
         let currentRole = 'praktikum';
-        let currentRate = 4;
+        let currentRate = 6;   // 默认Praktikum费率 RM6
 
         function updateCalculation() {
             const t = translations[currentLang];
